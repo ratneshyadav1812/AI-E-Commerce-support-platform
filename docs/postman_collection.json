@@ -1,0 +1,122 @@
+{
+  "info": {
+    "name": "ShopAssist AI Customer Support API",
+    "description": "Postman collection for Customer Support, AI Chat, Refunds & Escalations API.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8000/api" },
+    { "key": "token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "Auth - Register Customer",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"New Customer\",\n  \"email\": \"newuser@example.com\",\n  \"password\": \"Customer123!\"\n}"
+        },
+        "url": "{{baseUrl}}/auth/register"
+      }
+    },
+    {
+      "name": "Auth - Login",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"alice@example.com\",\n  \"password\": \"Customer123!\"\n}"
+        },
+        "url": "{{baseUrl}}/auth/login"
+      }
+    },
+    {
+      "name": "Orders - List My Orders",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/orders"
+      }
+    },
+    {
+      "name": "Tickets - Create Ticket (Triggers AI Agent)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"order_id\": \"ORD-1001\",\n  \"subject\": \"Defective headphones\",\n  \"description\": \"Please refund ORD-1001, the left speaker stopped working.\",\n  \"category\": \"refund\",\n  \"priority\": \"medium\"\n}"
+        },
+        "url": "{{baseUrl}}/tickets"
+      }
+    },
+    {
+      "name": "Tickets - Post Chat Message",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Idempotency-Key", "value": "demo-key-1" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"content\": \"My order ID is ORD-1001\"\n}"
+        },
+        "url": "{{baseUrl}}/tickets/1/messages"
+      }
+    },
+    {
+      "name": "Refunds - Request Refund",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Idempotency-Key", "value": "refund-ord1001-1" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"order_id\": \"ORD-1001\",\n  \"amount\": 2499,\n  \"reason\": \"Item defective\"\n}"
+        },
+        "url": "{{baseUrl}}/refunds"
+      }
+    },
+    {
+      "name": "Escalations - List Escalations (Staff)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/escalations?decision=pending"
+      }
+    },
+    {
+      "name": "Escalations - Decide Escalation (Staff)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"decision\": \"approved\",\n  \"internal_note\": \"Verified serial defect\",\n  \"customer_message\": \"Your high-value refund has been approved.\"\n}"
+        },
+        "url": "{{baseUrl}}/escalations/1/decision"
+      }
+    }
+  ]
+}
